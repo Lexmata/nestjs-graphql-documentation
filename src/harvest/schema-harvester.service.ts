@@ -2,7 +2,7 @@ import { Injectable, Inject, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { walkSchema } from './walker.js';
-import { detectFederation } from './federation.js';
+import { isFederatedSchema } from './federation.js';
 import type { DocsModel, EntityRef } from './docs-model.js';
 import { GRAPHQL_DOCS_OPTIONS, GraphQLDocsOptions, GraphQLDocsBootstrapError } from '../options.js';
 
@@ -14,11 +14,23 @@ interface SchemaHostLike {
 export class SchemaHarvesterService implements OnModuleInit {
   private readonly logger = new Logger(SchemaHarvesterService.name);
   private model: DocsModel | undefined;
+  // The test path injects a mock via property access on `schemaHost`. Keep
+  // that contract: if a mock was attached, prefer it. Nothing assigns it here.
+  declare private readonly schemaHost?: SchemaHostLike;
 
   constructor(
     private readonly moduleRef: ModuleRef,
     @Inject(GRAPHQL_DOCS_OPTIONS) private readonly options: GraphQLDocsOptions,
   ) {}
+
+  private tryGetSchemaHost(): SchemaHostLike | undefined {
+    if (this.schemaHost) return this.schemaHost;
+    try {
+      return this.moduleRef.get(GraphQLSchemaHost, { strict: false });
+    } catch {
+      return undefined;
+    }
+  }
 
   onModuleInit(): void {
     this.reharvest();
@@ -37,7 +49,7 @@ export class SchemaHarvesterService implements OnModuleInit {
     const wrappedExclude = wrapPredicate(this.options.exclude, this.logger, 'exclude');
     this.model = walkSchema(schema as never, {
       title: this.options.title ?? 'GraphQL API',
-      isFederated: detectFederation(schema as never),
+      isFederated: isFederatedSchema(schema as never),
       include: wrappedInclude,
       exclude: wrappedExclude,
     });
@@ -50,18 +62,6 @@ export class SchemaHarvesterService implements OnModuleInit {
       );
     }
     return this.model;
-  }
-
-  private tryGetSchemaHost(): SchemaHostLike | undefined {
-    // The test path injects a mock via property access on `schemaHost`. Keep
-    // that contract: if a mock was attached, prefer it.
-    const mock = (this as unknown as { schemaHost?: SchemaHostLike }).schemaHost;
-    if (mock) return mock;
-    try {
-      return this.moduleRef.get(GraphQLSchemaHost, { strict: false });
-    } catch {
-      return undefined;
-    }
   }
 }
 

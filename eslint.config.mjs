@@ -57,7 +57,8 @@ export default tseslint.config(
       'unicorn/filename-case': 'off',
       // Abbreviations like "args", "params", "props", "ref" are canonical in
       // this ecosystem (NestJS, GraphQL, TS). Turning this on generates noise.
-      'unicorn/prevent-abbreviations': 'off',
+      // (Formerly `unicorn/prevent-abbreviations`.)
+      'unicorn/name-replacements': 'off',
       // process.env lookups at module load are fine for a library.
       'unicorn/no-process-exit': 'off',
       // Readability call for our tiny array maps / filters.

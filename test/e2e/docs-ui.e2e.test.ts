@@ -4,38 +4,38 @@ import { INestApplication } from '@nestjs/common';
 import { Browser, Page, chromium } from 'playwright';
 import { buildTestAppModule } from '../integration/fixtures/test-app.module.js';
 
-let app: INestApplication;
-let baseUrl: string;
-let browser: Browser;
-let page: Page;
-
-beforeAll(async () => {
-  const AppModule = buildTestAppModule({
-    driver: 'apollo',
-    docs: { path: '/graphql/docs', title: 'E2E API' },
-  });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = moduleRef.createNestApplication();
-  await app.listen(0); // bind an ephemeral port
-  const server = app.getHttpServer();
-  const addr = server.address();
-  if (!addr || typeof addr === 'string') throw new Error('Could not resolve test server port');
-  baseUrl = `http://127.0.0.1:${addr.port}`;
-
-  browser = await chromium.launch({ headless: true });
-  page = await browser.newPage();
-  // Surface client-side errors in the test log instead of silently passing.
-  page.on('pageerror', (err) => {
-    throw new Error(`Client-side error in browser: ${err.message}`);
-  });
-});
-
-afterAll(async () => {
-  await browser?.close();
-  await app?.close();
-});
-
 describe('docs UI in a real browser', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let browser: Browser;
+  let page: Page;
+
+  beforeAll(async () => {
+    const AppModule = buildTestAppModule({
+      driver: 'apollo',
+      docs: { path: '/graphql/docs', title: 'E2E API' },
+    });
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.listen(0); // bind an ephemeral port
+    const server = app.getHttpServer();
+    const addr = server.address();
+    if (!addr || typeof addr === 'string') throw new Error('Could not resolve test server port');
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    browser = await chromium.launch({ headless: true });
+    page = await browser.newPage();
+    // Surface client-side errors in the test log instead of silently passing.
+    page.on('pageerror', (err) => {
+      throw new Error(`Client-side error in browser: ${err.message}`);
+    });
+  });
+
+  afterAll(async () => {
+    await browser?.close();
+    await app?.close();
+  });
+
   it('loads the shell, fetches schema.json, and renders the nav', async () => {
     await page.goto(`${baseUrl}/graphql/docs`);
     // The nav is populated asynchronously after the schema.json fetch resolves,
@@ -43,8 +43,8 @@ describe('docs UI in a real browser', () => {
     await page.waitForSelector('[data-ngd-nav] a[data-kind]');
     const userLink = await page.locator('[data-ngd-nav] a[data-name="user"]').first();
     expect(await userLink.isVisible()).toBe(true);
-    const createUserLink = await page.locator('[data-ngd-nav] a[data-name="createUser"]').first();
-    expect(await createUserLink.isVisible()).toBe(true);
+    const mutationLink = await page.locator('[data-ngd-nav] a[data-name="createUser"]').first();
+    expect(await mutationLink.isVisible()).toBe(true);
   });
 
   it('navigates to an entity via pushState on click', async () => {

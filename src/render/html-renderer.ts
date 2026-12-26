@@ -67,12 +67,10 @@ function parseInitialEntity(
   base: string,
   requestPath?: string,
 ): { kind: string; name: string } | null {
-  if (!requestPath) return null;
-  if (!requestPath.startsWith(base)) return null;
+  if (!requestPath?.startsWith(base)) return null;
   const tail = requestPath.slice(base.length);
-  const m = tail.match(/^\/([a-z]+)\/([^/]+)$/);
+  const m = /^\/([a-z]+)\/([^/]+)$/.exec(tail);
   if (!m) return null;
   const kind = SEG_TO_KIND[m[1]];
-  if (!kind) return null;
-  return { kind, name: decodeURIComponent(m[2]) };
+  return kind ? { kind, name: decodeURIComponent(m[2]) } : null;
 }

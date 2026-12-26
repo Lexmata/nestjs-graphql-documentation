@@ -64,7 +64,8 @@ query { user(id: 1) { id } }
     const model = walkSchema(schema, { title: 'T', isFederated: false });
     const user = model.objectTypes.find((t) => t.name === 'User');
     expect(user).toBeDefined();
-    expect(user!.fields.map((f) => f.name).toSorted()).toEqual(['friends', 'id', 'name']);
+    const fieldNames = user!.fields.map((f) => f.name).toSorted((a, b) => a.localeCompare(b));
+    expect(fieldNames).toEqual(['friends', 'id', 'name']);
     const friends = user!.fields.find((f) => f.name === 'friends')!;
     expect(friends.tags.since).toBe('1.0');
   });

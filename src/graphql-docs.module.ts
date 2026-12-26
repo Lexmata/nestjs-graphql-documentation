@@ -8,15 +8,13 @@ import { resolveCacheOptions } from './cache/resolve-cache-options.js';
 @Module({})
 export class GraphQLDocsModule {
   static forRoot(options: GraphQLDocsOptions): DynamicModule {
-    if (options.enabled === false) {
-      return { module: GraphQLDocsModule, controllers: [], providers: [], imports: [] };
-    }
-    const cacheEnabled = !!resolveCacheOptions(options.cache);
+    if (options.enabled === false) return buildDisabledModule();
+    const isCacheEnabled = !!resolveCacheOptions(options.cache);
     return buildModule(
       options.path,
       [{ provide: GRAPHQL_DOCS_OPTIONS, useValue: options }],
       [],
-      cacheEnabled,
+      isCacheEnabled,
     );
   }
 
@@ -42,20 +40,24 @@ export class GraphQLDocsModule {
         '@lexmata/nestjs-graphql-documentation: forRootAsync factory did not return a path.',
       );
     }
-    const cacheEnabled = !!resolveCacheOptions((maybe as GraphQLDocsOptions).cache);
-    return buildModule(resolvedPath, [optionsProvider], async.imports ?? [], cacheEnabled);
+    const isCacheEnabled = !!resolveCacheOptions((maybe as GraphQLDocsOptions).cache);
+    return buildModule(resolvedPath, [optionsProvider], async.imports ?? [], isCacheEnabled);
   }
+}
+
+function buildDisabledModule(): DynamicModule {
+  return { module: GraphQLDocsModule, controllers: [], providers: [], imports: [] };
 }
 
 function buildModule(
   path: string,
   providers: Provider[],
   imports: NonNullable<DynamicModule['imports']> = [],
-  cacheEnabled = false,
+  isCacheEnabled = false,
 ): DynamicModule {
   const PathBound = createPathBoundController(path);
   const allProviders = [...providers, SchemaHarvesterService];
-  if (cacheEnabled) allProviders.push(DocsCacheService);
+  if (isCacheEnabled) allProviders.push(DocsCacheService);
   return {
     module: GraphQLDocsModule,
     imports,

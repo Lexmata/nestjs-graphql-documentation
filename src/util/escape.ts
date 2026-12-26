@@ -9,8 +9,9 @@ const HTML_ESCAPE_MAP: Record<string, string> = {
 const HTML_ESCAPE_RE = /[&<>"']/g;
 
 export function escapeHtml(value: string | null | undefined): string {
-  if (value === null || value === undefined) return '';
-  return String(value).replaceAll(HTML_ESCAPE_RE, (ch) => HTML_ESCAPE_MAP[ch]);
+  return value === null || value === undefined
+    ? ''
+    : value.replaceAll(HTML_ESCAPE_RE, (ch) => HTML_ESCAPE_MAP[ch]);
 }
 
 // Attribute values need the same entity set as body text - &, <, >, ", ' all
