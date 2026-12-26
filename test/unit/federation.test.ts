@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildSchema } from 'graphql';
 import {
-  detectFederation,
+  isFederatedSchema,
   isFederationInternalType,
   isFederationInternalRootField,
 } from '../../src/harvest/federation';
@@ -9,7 +9,7 @@ import {
 describe('federation', () => {
   it('detects non-federated schema', () => {
     const schema = buildSchema(`type Query { hello: String }`);
-    expect(detectFederation(schema)).toBe(false);
+    expect(isFederatedSchema(schema)).toBe(false);
   });
 
   it('detects federation via _service root field', () => {
@@ -17,7 +17,7 @@ describe('federation', () => {
       type _Service { sdl: String }
       type Query { hello: String, _service: _Service! }
     `);
-    expect(detectFederation(schema)).toBe(true);
+    expect(isFederatedSchema(schema)).toBe(true);
   });
 
   it('filters federation-internal type names', () => {
@@ -43,7 +43,7 @@ describe('federation', () => {
       union _Entity = User
       type Query { _entities(representations: [ID!]!): [_Entity] }
     `);
-    expect(detectFederation(schema)).toBe(true);
+    expect(isFederatedSchema(schema)).toBe(true);
   });
 
   it('detects federation via an internal type present in the type map without a root field', () => {
@@ -54,6 +54,6 @@ describe('federation', () => {
       union _Entity = User
       type Query { hello: String }
     `);
-    expect(detectFederation(schema)).toBe(true);
+    expect(isFederatedSchema(schema)).toBe(true);
   });
 });

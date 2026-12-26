@@ -172,4 +172,15 @@ describe('DocsCacheService', () => {
     expect(warn).toHaveBeenCalledTimes(1); // only del error
     expect(cache.del).toHaveBeenCalledWith('ngd:x');
   });
+
+  it('stays inert when caching is turned off', async () => {
+    const get = vi.fn();
+    const svc = new DocsCacheService({ get } as never, { path: '/docs', cache: false } as never);
+    svc.onModuleInit();
+    await svc.set('ngd:schema.json', '{}');
+    await svc.invalidate();
+    expect(svc.isEnabled()).toBe(false);
+    expect(await svc.get('ngd:schema.json')).toBeUndefined();
+    expect(get).not.toHaveBeenCalled();
+  });
 });

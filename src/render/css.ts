@@ -22,6 +22,5 @@ export const BUILT_IN_CSS = `/* nestjs-graphql-documentation built-in CSS */
 `;
 
 export function renderCss(customCss?: string): string {
-  if (!customCss) return BUILT_IN_CSS;
-  return BUILT_IN_CSS + customCss;
+  return customCss ? BUILT_IN_CSS + customCss : BUILT_IN_CSS;
 }

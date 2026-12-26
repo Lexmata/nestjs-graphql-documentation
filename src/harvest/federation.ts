@@ -3,7 +3,7 @@ import type { GraphQLSchema } from 'graphql';
 const INTERNAL_TYPES = new Set(['_Service', '_Entity', '_Any', '_FieldSet']);
 const INTERNAL_ROOT_FIELDS = new Set(['_service', '_entities']);
 
-export function detectFederation(schema: GraphQLSchema): boolean {
+export function isFederatedSchema(schema: GraphQLSchema): boolean {
   const queryType = schema.getQueryType();
   if (queryType) {
     const fields = queryType.getFields();

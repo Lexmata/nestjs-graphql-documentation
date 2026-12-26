@@ -54,6 +54,14 @@ export class GraphQLDocsController {
     @Optional() private readonly docsCache?: DocsCacheService,
   ) {}
 
+  private renderHtmlResponse(cleanPath: string): string {
+    return renderHtml(
+      this.harvester.getModel(),
+      { path: this.options.path, title: this.options.title },
+      cleanPath,
+    );
+  }
+
   @Get()
   async getHtml(
     @Res({ passthrough: true }) res: HttpResLike,
@@ -113,14 +121,6 @@ export class GraphQLDocsController {
     @Req() req: HttpReqLike,
   ): Promise<string> {
     return this.getHtml(res, req.originalUrl ?? req.url ?? this.options.path);
-  }
-
-  private renderHtmlResponse(cleanPath: string): string {
-    return renderHtml(
-      this.harvester.getModel(),
-      { path: this.options.path, title: this.options.title },
-      cleanPath,
-    );
   }
 }
 

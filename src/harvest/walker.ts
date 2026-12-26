@@ -78,22 +78,22 @@ export function walkSchema(schema: GraphQLSchema, opts: WalkOptions): DocsModel 
   const mutationType = schema.getMutationType();
   const subscriptionType = schema.getSubscriptionType();
 
-  const filter = entityFilter(opts);
+  const isShown = entityFilter(opts);
 
   const queries: FieldEntry[] = queryType
     ? visibleFields(queryType, opts.isFederated)
         .map(toFieldEntry)
-        .filter((f) => filter({ kind: 'Query', name: f.name }))
+        .filter((f) => isShown({ kind: 'Query', name: f.name }))
     : [];
   const mutations: FieldEntry[] = mutationType
     ? visibleFields(mutationType, opts.isFederated)
         .map(toFieldEntry)
-        .filter((f) => filter({ kind: 'Mutation', name: f.name }))
+        .filter((f) => isShown({ kind: 'Mutation', name: f.name }))
     : [];
   const subscriptions: FieldEntry[] = subscriptionType
     ? visibleFields(subscriptionType, opts.isFederated)
         .map(toFieldEntry)
-        .filter((f) => filter({ kind: 'Subscription', name: f.name }))
+        .filter((f) => isShown({ kind: 'Subscription', name: f.name }))
     : [];
 
   const objectTypes: TypeEntry[] = [];
@@ -113,18 +113,18 @@ export function walkSchema(schema: GraphQLSchema, opts: WalkOptions): DocsModel 
     if (rootTypeNames.has(type.name)) continue;
 
     if (isObjectType(type)) {
-      if (filter({ kind: 'ObjectType', name: type.name })) objectTypes.push(toObjectEntry(type));
+      if (isShown({ kind: 'ObjectType', name: type.name })) objectTypes.push(toObjectEntry(type));
     } else if (isInputObjectType(type)) {
-      if (filter({ kind: 'InputType', name: type.name })) inputTypes.push(toInputEntry(type));
+      if (isShown({ kind: 'InputType', name: type.name })) inputTypes.push(toInputEntry(type));
     } else if (isInterfaceType(type)) {
-      if (filter({ kind: 'Interface', name: type.name })) interfaces.push(toInterfaceEntry(type));
+      if (isShown({ kind: 'Interface', name: type.name })) interfaces.push(toInterfaceEntry(type));
     } else if (isUnionType(type)) {
-      if (filter({ kind: 'Union', name: type.name })) unions.push(toUnionEntry(type));
+      if (isShown({ kind: 'Union', name: type.name })) unions.push(toUnionEntry(type));
     } else if (isEnumType(type)) {
-      if (filter({ kind: 'Enum', name: type.name })) enums.push(toEnumEntry(type));
+      if (isShown({ kind: 'Enum', name: type.name })) enums.push(toEnumEntry(type));
     } else if (isScalarType(type)) {
       if (isSpecifiedScalarType(type)) continue;
-      if (filter({ kind: 'Scalar', name: type.name })) scalars.push(toScalarEntry(type));
+      if (isShown({ kind: 'Scalar', name: type.name })) scalars.push(toScalarEntry(type));
     }
   }
 
@@ -132,7 +132,7 @@ export function walkSchema(schema: GraphQLSchema, opts: WalkOptions): DocsModel 
     .getDirectives()
     .filter((d) => !isSpecifiedDirective(d))
     .map(toDirectiveEntry)
-    .filter((d) => filter({ kind: 'Directive', name: d.name }));
+    .filter((d) => isShown({ kind: 'Directive', name: d.name }));
 
   return {
     meta: {

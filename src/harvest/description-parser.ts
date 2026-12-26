@@ -14,40 +14,34 @@ export function parseDescription(input: string | undefined | null): ParsedDescri
 
   const lines = input.split(/\r?\n/);
   const bodyLines: string[] = [];
-  let inFence = false;
+  let isInFence = false;
   let i = 0;
 
   while (i < lines.length) {
     const line = lines[i];
 
     if (line.startsWith('```')) {
-      inFence = !inFence;
+      isInFence = !isInFence;
       bodyLines.push(line);
       i++;
       continue;
     }
 
-    if (!inFence) {
+    if (!isInFence) {
       const tag = matchTag(line);
       if (tag) {
         if (tag.name === 'example') {
-          const exampleLines: string[] = [];
-          if (tag.value) exampleLines.push(tag.value);
-          i++;
-          while (i < lines.length) {
-            const cur = lines[i];
-            if (cur.trim() === '') break;
-            if (matchTag(cur)) break;
-            exampleLines.push(cur);
-            i++;
-          }
-          tags.examples.push(exampleLines.join('\n'));
+          const continuation = exampleContinuation(lines, i + 1);
+          tags.examples.push((tag.value ? [tag.value, ...continuation] : continuation).join('\n'));
+          i += 1 + continuation.length;
           continue;
-        } else if (tag.name === 'auth') {
+        }
+        if (tag.name === 'auth') {
           tags.auth = tag.value.trim();
           i++;
           continue;
-        } else if (tag.name === 'since') {
+        }
+        if (tag.name === 'since') {
           tags.since = tag.value.trim();
           i++;
           continue;
@@ -66,10 +60,17 @@ export function parseDescription(input: string | undefined | null): ParsedDescri
   return { body: bodyLines.join('\n'), tags };
 }
 
+// The lines after an `@example` tag that still belong to it: everything up to
+// the next blank line or the next known tag.
+function exampleContinuation(lines: string[], start: number): string[] {
+  let end = start;
+  while (end < lines.length && lines[end].trim() !== '' && !matchTag(lines[end])) end++;
+  return lines.slice(start, end);
+}
+
 function matchTag(line: string): { name: TagName; value: string } | null {
-  const m = line.match(/^@([a-zA-Z]+)(?:\s+(.*))?$/);
+  const m = /^@([a-zA-Z]+)(?:\s+(.*))?$/.exec(line);
   if (!m) return null;
   const name = m[1] as TagName;
-  if (!KNOWN_TAGS.includes(name)) return null;
-  return { name, value: m[2] ?? '' };
+  return KNOWN_TAGS.includes(name) ? { name, value: m[2] ?? '' } : null;
 }
