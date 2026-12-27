@@ -1,0 +1,4 @@
+# @nestjs/graphql 13 pins both of these exactly; the pinned versions have open advisories
+overrides:
+  '@graphql-tools/utils': ^12.1.0
+  ws: ^8.23.0
